@@ -1,0 +1,14 @@
+{
+  "name": "com.egorlin.controllerstree.Tests",
+  "rootNamespace": "EgorLin.ControllersTree",
+  "references": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "testAssemblies": true
+}
