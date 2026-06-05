@@ -89,6 +89,13 @@ namespace EgorLin.ControllersTree.Controllers
                     AddDisposable(_lifetimeTokenSource);
                     _lifetimeToken = _lifetimeTokenSource.Token;
                     _lifetimeToken.ThrowIfCancellationRequested();
+                    
+                    _lifetimeToken.Register(
+                        static state => ((IController)state).Stop(),
+                        this,
+                        useSynchronizationContext: true
+                    );
+                    
                     _state = ControllerState.Initialized;
                     ProfileOnCreated();
                     break;

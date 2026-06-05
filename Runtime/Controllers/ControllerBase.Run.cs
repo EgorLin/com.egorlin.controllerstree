@@ -15,10 +15,10 @@ namespace EgorLin.ControllersTree.Controllers
         /// This method creates an instance of the controller and starts it.
         /// </summary>
         /// <typeparam name="T">The type of the controller to run. Must implement IController.</typeparam>
-        protected void Run<T>() where T : class, IController
+        protected void Run<T>(CancellationToken cancellationToken) where T : class, IController
         {
             ThrowIfControllerWithResult<T>();
-            RunInternal<T>(null, default);
+            RunInternal<T>(null, cancellationToken);
         }
 
         /// <summary>
@@ -28,10 +28,10 @@ namespace EgorLin.ControllersTree.Controllers
         /// <typeparam name="T">The type of the controller to run. Must implement IController and IController&lt;TArg&gt;.</typeparam>
         /// <typeparam name="TArg">The type of the argument required by the controller.</typeparam>
         /// <param name="arg">The argument to pass to the controller.</param>
-        protected void Run<T, TArg>(TArg arg) where T : class, IController, IController<TArg>
+        protected void Run<T, TArg>(TArg arg, CancellationToken cancellationToken) where T : class, IController, IController<TArg>
         {
             ThrowIfControllerWithResult<T>();
-            RunInternal<T, TArg>(arg, null, default);
+            RunInternal<T, TArg>(arg, null, cancellationToken);
         }
 
         /// <summary>
@@ -40,10 +40,10 @@ namespace EgorLin.ControllersTree.Controllers
         /// </summary>
         /// <typeparam name="T">The type of the controller to run. Must implement IController.</typeparam>
         /// <param name="factory">The factory to use when creating the controller.</param>
-        protected void Run<T>(IControllerFactory factory) where T : class, IController
+        protected void Run<T>(IControllerFactory factory, CancellationToken cancellationToken) where T : class, IController
         {
             ThrowIfControllerWithResult<T>();
-            RunInternal<T>(factory, default);
+            RunInternal<T>(factory, cancellationToken);
         }
 
         /// <summary>
@@ -54,11 +54,11 @@ namespace EgorLin.ControllersTree.Controllers
         /// <typeparam name="TArg">The type of the argument required by the controller.</typeparam>
         /// <param name="arg">The argument to pass to the controller.</param>
         /// <param name="factory">The factory to use when creating the controller.</param>
-        protected void Run<T, TArg>(TArg arg, IControllerFactory factory)
+        protected void Run<T, TArg>(TArg arg, IControllerFactory factory, CancellationToken cancellationToken)
             where T : class, IController, IController<TArg>
         {
             ThrowIfControllerWithResult<T>();
-            RunInternal<T, TArg>(arg, factory, default);
+            RunInternal<T, TArg>(arg, factory, cancellationToken);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
