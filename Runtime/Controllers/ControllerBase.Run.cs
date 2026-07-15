@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 using EgorLin.ControllersTree.Interfaces;
 using EgorLin.ControllersTree.States;
 
@@ -60,6 +61,17 @@ namespace EgorLin.ControllersTree.Controllers
             ThrowIfControllerWithResult<T>();
             RunInternal<T, TArg>(arg, factory, cancellationToken);
         }
+        
+        /// <summary>
+        /// Runs async a controller of type T.
+        /// This method creates an instance of the controller and starts it.
+        /// </summary>
+        /// <typeparam name="T">The type of the controller to run. Must implement IControllerAsync.</typeparam>
+        protected UniTask RunAsync<T>(CancellationToken cancellationToken) where T : class, IControllerAsync
+        {
+            ThrowIfControllerWithResult<T>();
+            return RunInternalAsync<T>(null, cancellationToken);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private IController RunInternal<T>(IControllerFactory factory, CancellationToken cancellationToken)
@@ -81,6 +93,19 @@ namespace EgorLin.ControllersTree.Controllers
             var controller = Create<T>(factory);
             ((IController<TArg>)controller).SetArgInternal(arg);
             Start(controller, cancellationToken);
+            return controller;
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private async UniTask<IController> RunInternalAsync<T>(IControllerFactory factory, CancellationToken cancellationToken)
+            where T : class, IControllerAsync
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ThrowIfControllerHasIncorrectState();
+            var controller = Create<T>(factory);
+            Start(controller, cancellationToken);
+            var controllerAsync = (IControllerAsync)controller;
+            await controllerAsync.StartAsync(cancellationToken);
             return controller;
         }
 
