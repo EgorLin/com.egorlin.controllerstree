@@ -59,6 +59,38 @@ flowchart TD
 | `CompositeCommandWithResultBase<TResult>` / `<TArg, TResult>` | Composite command returning `TResult` | `(IControllerFactory)` | `Execute<T, TResult>` / `Pass(arg).Execute<T, TResult>` | `Execute` |
 | `ITickableController` | Opt-in per-frame `OnTick()` | — | Automatic while `Running` | — |
 
+### Example Feature Tree
+
+```mermaid
+flowchart TD
+    Root["AppRootController (RootController)"]
+    Init["BootInitCommand (CompositeCommandBase)"]
+    InitStorage["InitStorageCommand (CommandBase)"]
+    LoadConfig["LoadConfigCommand (CommandWithResultBase)"]
+    Gameplay["GameplayController (ControllerBase, ITickableController)"]
+    Cheats["CheatsController (ControllerBase)"]
+    Ui["UiController (ControllerBase)"]
+    GameplayUi["GameplayUiController (ControllerBase)"]
+    HealthBar["HealthBarHandler (HandlerBase)"]
+    Score["ScoreHandler (HandlerBase)"]
+    Dialog["ConfirmDialogController (ControllerWithResultBase)"]
+    DialogInput["DialogInputHandler (HandlerBase)"]
+
+    Root -->|"Execute"| Init
+    Init -->|"Execute"| InitStorage
+    Init -->|"Pass.Execute"| LoadConfig
+
+    Root -->|"Run"| Gameplay
+    Gameplay -->|"Run"| Cheats
+
+    Root -->|"Run"| Ui
+    Ui -->|"Run"| GameplayUi
+    GameplayUi -->|"Pass.Handle"| HealthBar
+    GameplayUi -->|"Pass.Handle"| Score
+    Ui -->|"Pass.Wait"| Dialog
+    Dialog -->|"Pass.Handle"| DialogInput
+```
+
 ## Usage
 
 ### 1. Factory & Root
@@ -111,14 +143,14 @@ public sealed class UiController : ControllerBase
     {
         _window = ShowWindow();
         var screen = Pass(_window.Screen);
-        screen.Handle<TileLockHandler>();
-        screen.Handle<TileProgressHandler>();
+        screen.Handle<HealthBarHandler>();
+        screen.Handle<ScoreHandler>();
     }
 
     protected override void OnStop() => _window.Hide();
 }
 
-public sealed class TileLockHandler : HandlerBase<GameplayScreen>
+public sealed class HealthBarHandler : HandlerBase<GameplayScreen>
 {
     protected override void OnStart() { /* subscribe using Args */ }
     protected override void OnStop() { /* unsubscribe */ }
