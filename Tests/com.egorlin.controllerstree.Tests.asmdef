@@ -1,14 +1,25 @@
 {
   "name": "com.egorlin.controllerstree.Tests",
-  "rootNamespace": "EgorLin.ControllersTree",
-  "references": [],
-  "optionalUnityReferences": [
-    "TestAssemblies"
+  "rootNamespace": "EgorLin.ControllersTree.Tests",
+  "references": [
+    "com.egorlin.controllerstree",
+    "UniTask",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
   ],
   "includePlatforms": [
     "Editor"
   ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
-  "testAssemblies": true
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

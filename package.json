@@ -1,12 +1,9 @@
 {
   "name": "com.egorlin.controllerstree",
-  "version": "1.0.5",
+  "version": "2.0.0",
   "displayName": "Controllers Tree",
   "description": "Controllers Tree",
   "unity": "6000.3",
   "author": { "name": "EgorLin" },
-  "dependencies": {
-    "com.egorlin.collections" : "https://github.com/egorlin/com.egorlin.collections.git#1.0.1",
-    "com.egorlin.pools" : "https://github.com/egorlin/com.egorlin.pools.git#1.0.4"
-  }
+  "dependencies": {}
 }

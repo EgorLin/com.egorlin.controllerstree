@@ -2,16 +2,16 @@
 
 namespace EgorLin.ControllersTree.Controllers
 {
-    public class ControllerBase<TArg> : ControllerBase, IController<TArg>
+    public abstract class ControllerBase<TArg> : RunnableControllerNode, IControllerArgs<TArg>
     {
-        protected TArg Args { get; private set; } = default;
-
         protected ControllerBase(IControllerFactory controllerFactory)
             : base(controllerFactory)
         {
         }
 
-        void IController<TArg>.SetArgInternal(TArg arg)
+        protected TArg Args { get; private set; }
+
+        void IControllerArgs<TArg>.SetArg(TArg arg)
         {
             Args = arg;
         }

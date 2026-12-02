@@ -1,65 +1,108 @@
 using System;
-using System.Diagnostics;
+using System.Collections.Generic;
 using System.Threading;
 using EgorLin.ControllersTree.Interfaces;
+using EgorLin.ControllersTree.States;
+using UnityEngine.Pool;
 
 namespace EgorLin.ControllersTree.Controllers
 {
-    public abstract partial class RootController : ControllerBase
+    public abstract class RootController : ControllerBase
     {
+        private CancellationTokenRegistration _externalRegistration;
+        private List<ITickableController> _tickables;
+
         protected RootController(IControllerFactory controllerFactory)
             : base(controllerFactory)
         {
         }
 
-        partial void ProfileOnStart();
-
-        /// <summary>
-        /// Launches the execution of the controller tree.
-        /// This method initializes the root controller with the provided cancellation token, starts it, and registers a callback to stop the root controller when the cancellation token is cancelled.
-        /// </summary>
-        /// <param name="cancellationToken">A cancellation token that can be used to cancel the operation.</param>
-        public void LaunchTree(CancellationToken cancellationToken)
+        public void LaunchTree(CancellationToken cancellationToken = default)
         {
-            ((IController)this).OnSpawn();
-            
-            var registration = cancellationToken.Register(StopRootController, true);
-            AddDisposable(registration);
-            ((IController)this).Initialize(cancellationToken, CancellationToken.None);
-            ((IController)this).Start();
+            if (State != ControllerState.Created)
+            {
+                throw new InvalidOperationException($"{Name} controller tree is already launched.");
+            }
+
+            try
+            {
+                InitializeRoot(this, cancellationToken);
+
+                if (cancellationToken.CanBeCanceled)
+                {
+                    _externalRegistration = cancellationToken.Register(
+                        static state => ((ControllerNode)state).Dispose(),
+                        this,
+                        useSynchronizationContext: false);
+
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        throw new OperationCanceledException(cancellationToken);
+                    }
+                }
+
+                Start();
+            }
+            catch (Exception exception)
+            {
+                DisposePreserving(this, exception);
+            }
         }
 
-        private void StopRootController()
+        public void TickTree()
         {
-            ((IDisposable)this).Dispose();
+            if (!IsRunning || _tickables == null || _tickables.Count == 0)
+            {
+                return;
+            }
+
+            var snapshot = ListPool<ITickableController>.Get();
+
+            try
+            {
+                snapshot.AddRange(_tickables);
+
+                for (var i = 0; i < snapshot.Count; i++)
+                {
+                    if (!IsRunning)
+                    {
+                        break;
+                    }
+
+                    var tickable = snapshot[i];
+
+                    if (((ControllerNode)tickable).IsRunning)
+                    {
+                        tickable.OnTick();
+                    }
+                }
+            }
+            finally
+            {
+                ListPool<ITickableController>.Release(snapshot);
+            }
         }
 
-        protected override void OnStart()
+        internal void RegisterTickable(ITickableController tickable)
         {
-            SetRootController(this);
-            ProfileOnStart();
+            (_tickables ??= ListPool<ITickableController>.Get()).Add(tickable);
         }
 
-        protected override void OnStop()
+        internal void UnregisterTickable(ITickableController tickable)
         {
-            SetRootController(null);
+            _tickables?.Remove(tickable);
         }
 
-        public string DumpControllersTree()
+        internal sealed override void OnDisposedCleanup()
         {
-            return Dump();
-        }
+            _externalRegistration.Dispose();
+            _externalRegistration = default;
 
-        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional("UNITY_BUILDTYPE_DEV")]
-        private static void SetRootController(ControllerBase controller)
-        {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_BUILDTYPE_DEV
-            Instance = controller;
-#endif
+            if (_tickables != null)
+            {
+                ListPool<ITickableController>.Release(_tickables);
+                _tickables = null;
+            }
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_BUILDTYPE_DEV
-        public static ControllerBase Instance { get; private set; }
-#endif
     }
 }
